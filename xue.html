@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>温馨提示弹窗</title>
+    <style>
+        .tip-window {
+            position: fixed; 
+            padding: 20px 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+            font-family: "微软雅黑", sans-serif;
+            font-size: 16px;
+            text-align: center;
+            z-index: 9999; 
+            transition: opacity 0.3s ease; 
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background-color: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        #start-button {
+            padding: 10px 20px;
+            font-size: 18px;
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 8px;
+        }
+
+        #start-button:hover {
+            background-color: #0056b3;
+        }
+
+        #music-toggle {
+            padding: 8px 14px;
+            font-size: 14px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 8px;
+        }
+
+        #music-toggle.off {
+            background-color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <div>
+        <button id="start-button">开始</button>
+        <button id="music-toggle">音乐：开</button>
+    </div>
+
+    <audio id="bg-music" preload="auto"></audio>
+
+    <script>
+        const tips = [
+            '亲爱的雪专升本250+', '考上理想的学校', '保持好心情',
+            '很高兴认识你', '希望你像晴天一样明媚', '做个自信的小宝',
+            '你是生机盎然的春天', '你要快乐','天冷加衣','一直走在充满鲜花的地方',
+            '所求皆如所愿,所行皆坦途','永远做你的靠山','热烈且自由，赤诚又勇敢',
+            '今日无碍，明日无忧','被鲜花簇拥，看大海漫漫','去更远的地方，见更亮的花',
+            '前方显永不沉落的朝阳'
+        ];
+
+        const bgColors = [
+            'lightpink', 'skyblue', 'lightgreen', 'lavender',
+            'lightyellow', 'plum', 'coral', 'bisque', 'aquamarine',
+            'mistyrose', 'honeydew', 'lavenderblush', 'oldlace'
+        ];
+
+        const musicFiles = [
+        'music.mp3'
+        ];
+
+        const audioElem = document.getElementById('bg-music');
+        const musicToggleBtn = document.getElementById('music-toggle');
+
+        function pickMusic() {
+            if (musicFiles.length === 0) return null;
+            return musicFiles[Math.floor(Math.random() * musicFiles.length)];
+        }
+
+        function createTipWindow() {
+            const tipElem = document.createElement('div');
+            tipElem.className = 'tip-window';
+
+            tipElem.textContent = tips[Math.floor(Math.random() * tips.length)];
+            tipElem.style.backgroundColor = bgColors[Math.floor(Math.random() * bgColors.length)];
+
+            const windowWidth = 200; 
+            const windowHeight = 60; 
+            const maxX = Math.max(0, window.innerWidth - windowWidth);
+            const maxY = Math.max(0, window.innerHeight - windowHeight);
+            tipElem.style.left = `${Math.floor(Math.random() * maxX)}px`;
+            tipElem.style.top = `${Math.floor(Math.random() * maxY)}px`;
+
+            document.body.appendChild(tipElem);
+
+            setTimeout(() => {
+                tipElem.remove();
+            }, 5000); 
+        }
+
+        let tipIntervalId = null;
+
+        function startTipLoop() {
+            document.getElementById('start-button').style.display = 'none';
+
+            const chosenMusic = pickMusic();
+            if (chosenMusic) {
+                audioElem.src = chosenMusic;
+                audioElem.loop = true;
+                audioElem.volume = 0.6;
+                audioElem.play().catch(() => {
+                });
+                musicToggleBtn.textContent = '音乐：开';
+                musicToggleBtn.classList.remove('off');
+            } else {
+                musicToggleBtn.textContent = '音乐：无';
+                musicToggleBtn.disabled = true;
+            }
+
+            tipIntervalId = setInterval(createTipWindow, 70); // 每 0.7 秒创建一个新弹窗
+        }
+
+        musicToggleBtn.addEventListener('click', () => {
+            if (!audioElem.src) {
+                const chosen = pickMusic();
+                if (!chosen) return;
+                audioElem.src = chosen;
+                audioElem.loop = true;
+                audioElem.volume = 0.6;
+            }
+            if (audioElem.paused) {
+                audioElem.play().catch(() => {});
+                musicToggleBtn.textContent = '音乐：开';
+                musicToggleBtn.classList.remove('off');
+            } else {
+                audioElem.pause();
+                musicToggleBtn.textContent = '音乐：关';
+                musicToggleBtn.classList.add('off');
+            }
+        });
+
+        document.getElementById('start-button').addEventListener('click', startTipLoop);
+    </script>
+</body>
+</html>
